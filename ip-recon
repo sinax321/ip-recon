@@ -1,0 +1,25 @@
+#!/bin/bash
+
+IP=$1
+
+if [ -z "$IP" ]; then
+  echo "Usage: $0 <IP_ADDRESS>"
+  exit 1
+fi
+
+echo "🔍 Getting WHOIS info for $IP..."
+whois $IP | grep -E 'OrgName|inetnum|netname|country|descr|abuse|e-mail|address'
+
+echo -e "\n🌍 Geolocation info (via ip-api)..."
+curl -s http://ip-api.com/json/$IP | jq
+
+echo -e "\n🌐 Reverse DNS Lookup..."
+host $IP
+
+echo -e "\n📡 Open Port Scan (nmap quick scan)..."
+nmap -sS -sV --top-ports 20 $IP
+
+echo -e "\n🔗 Trying to reach via browser..."
+curl -I http://$IP
+
+echo -e "\n🧠 Done."
